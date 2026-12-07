@@ -78,7 +78,7 @@
 (unless (package-installed-p 'markdown-mode)
   (package-refresh-contents)
   (package-install 'markdown-mode))
-(setq markdown-command "marked")
+(setq markdown-command '("pandoc" "--from=gfm" "--to=html5"))
 
 
 ;; csharp-mode
@@ -91,3 +91,18 @@
 ;(electric-indent-mode -1) ; globally
 ;; or
 (add-hook 'org-mode-hook (lambda () (electric-indent-local-mode -1)))
+
+
+;; Zero-dependency Apple container TRAMP method
+(with-eval-after-load 'tramp
+  (add-to-list 'tramp-methods
+               '("container"
+                 (tramp-login-program "container")
+                 (tramp-login-args (("exec") ("-i") ("-u" "%u") ("%h") ("/bin/sh")))
+                 (tramp-remote-shell "/bin/sh")
+                 (tramp-remote-shell-args ("-i" "-c")))))
+;; (Alternatively, install `apple-container-tramp` from MELPA.)
+;; Security guardrails for viewing agent-generated files with tramp
+(setq enable-local-eval nil
+      enable-remote-dir-locals nil
+      org-confirm-babel-evaluate t)
